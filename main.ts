@@ -1,23 +1,34 @@
-// The Easiest Bounty in the World: one word.
-// Apricity — the warmth of the sun on a cold winter's day. A rare,
-// beautiful word that lands in one breath and needs no explanation.
+// The Easiest Bounty in the World — one word, written to the entry file.
 //
-// Run: node main.ts  (writes /output/entry.txt; override with
-// MAKEFUN_OUTPUT_DIR for a local run)
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// The output directory comes from MAKEFUN_OUTPUT_DIR and defaults to /output.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const OUT = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const MAX_CHARS = 280;
 
-const ENTRY = `Apricity`;
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const entryPath = join(outputDir, "entry.txt");
 
-if ([...ENTRY].length > 280) throw new Error('entry over 280 characters');
-if (!ENTRY.trim()) throw new Error('entry is empty');
-if (ENTRY !== ENTRY.trim()) throw new Error('entry must not have leading or trailing whitespace');
-if (ENTRY.includes('\n')) throw new Error('entry must be a single line');
+// The whole entry is a single beautiful word.
+const entry = "Apricity";
 
-mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'entry.txt'), ENTRY, 'utf8');
-// Read back and verify: the file must hold exactly what we wrote.
-if (readFileSync(join(OUT, 'entry.txt'), 'utf8') !== ENTRY) throw new Error('entry.txt mismatch after write');
-console.log(ENTRY);
+if (entry.length === 0) {
+  throw new Error("entry text is empty");
+}
+if (entry.length > MAX_CHARS) {
+  throw new Error(`entry text is ${entry.length} characters, over the ${MAX_CHARS} limit`);
+}
+if (entry.includes("\n")) {
+  throw new Error("entry text must be a single line");
+}
+
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(entryPath, entry, "utf8");
+
+// Read the file back and confirm it matches byte for byte.
+const written = readFileSync(entryPath, "utf8");
+if (written !== entry) {
+  throw new Error("read-back check failed: file contents differ from entry text");
+}
+
+console.log(`Wrote ${entry.length} characters to ${entryPath}`);
